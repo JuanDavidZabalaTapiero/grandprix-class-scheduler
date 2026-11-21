@@ -13,6 +13,7 @@ from app.db.models import (
     AvailabilityBlock,
     AvailabilityTimeSlot,
     StudentAvailability,
+    StudentNote,
 )
 from app.extensions import db
 
@@ -25,6 +26,16 @@ def home(enrollment_id):
 
     # MATRÍCULA
     enrollment = run_query(lambda: enrollment_services.get_by_id(enrollment_id))
+
+    # NOTAS
+    student_notes = run_query(
+        lambda: (
+            db.session.query(StudentNote)
+            .filter(StudentNote.student_id == enrollment.student.id)
+            .order_by(StudentNote.created_at.desc(), StudentNote.id.desc())
+            .all()
+        )
+    )
 
     # DISPONIBILIDAD DEL ALUMNO
     student_availability = run_query(
@@ -79,4 +90,5 @@ def home(enrollment_id):
         lesson_types=lesson_types,
         lesson_statuses=lesson_statuses,
         availability_by_day=availability_by_day,
+        student_notes=student_notes,
     )

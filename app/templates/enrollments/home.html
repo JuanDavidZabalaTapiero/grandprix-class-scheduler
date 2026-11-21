@@ -2,7 +2,7 @@
 
 {% from "macros/buttons.html" import delete_button, edit_button %} 
 
-{% block title %}Matrícula{% endblock %}
+{% block title %}Matrícula{% endblock %} 
 
 {% block css %}
 <link
@@ -13,49 +13,94 @@
   rel="stylesheet"
   href="{{url_for('static', filename='css/lessons/scheduling.css')}}"
 />
-{% endblock %} 
-
-{% block main %}
+{% endblock %} {% block main %}
 <div class="container">
   <div id="student-availability-data" class="d-none">
     {{ availability_by_day | tojson }}
   </div>
 
-  <!-- CARD -->
-  <div class="border rounded-3 p-3 mb-4 bg-white shadow-sm">
-    <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center">
-      <!-- TÍTULO -->
+  <!-- CARD: MATRÍCULA -->
+  <div class="border rounded-3 p-3 mb-3 bg-white shadow-sm">
+    <div
+      class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3"
+    >
       <h1 class="h5 m-0">
         {{ enrollment.student.name }}
         <span class="text-muted">|</span>
         {{ enrollment.category.name }}
       </h1>
 
-      <form
-        method="post"
-        action="{{ url_for('enrollments.update_schedule_completed', enrollment_id=enrollment.id) }}"
-      >
-        <div class="form-check form-switch">
-          <input
-            class="form-check-input"
-            type="checkbox"
-            role="switch"
-            id="schedule-completed"
-            name="schedule_completed" {% if enrollment.schedule_completed %}checked{% endif %}
-            onchange="this.form.requestSubmit()"
-          />
-          <label class="form-check-label" for="schedule-completed">
-            Cronograma completo
-          </label>
-        </div>
-      </form>
-
-      <!-- DELETE -->
-      {{ delete_button(url_for("enrollments.delete",
-      enrollment_id=enrollment.id), form_class="enrollment-delete-form") }}
+      {{ delete_button(url_for("enrollments.delete", enrollment_id=enrollment.id), form_class="enrollment-delete-form") }}
     </div>
   </div>
+
+  <!-- CARD: RESUMEN DEL ALUMNO -->
+  <section class="border rounded-3 p-3 p-md-4 mb-4 bg-white shadow-sm">
+    <div class="row g-4 align-items-start">
+      <div class="col-12 col-md-6">
+        <form
+          method="post"
+          action="{{ url_for('enrollments.update_schedule_completed', enrollment_id=enrollment.id) }}"
+        >
+          <div class="form-check form-switch">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              id="schedule-completed"
+              name="schedule_completed"
+              {% if enrollment.schedule_completed %}checked{% endif %}
+              onchange="this.form.requestSubmit()"
+            />
+            <label class="form-check-label" for="schedule-completed">
+              Cronograma completo
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-12 col-md-6">
+        <h2 class="h6 mb-2">Saldo</h2>
+        {% if enrollment.student.has_balance %}
+        <span class="badge text-bg-success">Tiene saldo</span>
+        {% else %}
+        <span class="badge text-bg-secondary">Sin saldo</span>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <h2 class="h6 mb-2">Preferencias</h2>
+        {% if enrollment.student.preferences and
+        enrollment.student.preferences.wants_automatic %}
+        <p class="mb-0">Carro automático: sí</p>
+        {% else %}
+        <p class="mb-0">Carro automático: no</p>
+        {% endif %}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <h2 class="h6 mb-2">Notas</h2>
+        {% if student_notes %}
+        <ul class="list-group">
+          {% for student_note in student_notes %}
+          <li class="list-group-item">{{ student_note.note }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted mb-0">El alumno no tiene notas.</p>
+        {% endif %}
+      </div>
+
+      <div class="col-12">
+        <a
+          href="{{ url_for('availability.student_schedule', student_id=enrollment.student.id) }}"
+          class="btn btn-outline-primary"
+        >
+          Ver disponibilidad
+        </a>
+      </div>
+    </div>
+  </section>
 
   <!-- CLASES REGISTRADAS -->
   {% if lessons %}
@@ -449,7 +494,9 @@
   } from "{{ url_for('static', filename='js/lessons/events/changeModeEvents.js') }}";
   import { initSelectedLessonsPanel } from "{{ url_for('static', filename='js/lessons/selectedLessonsPanel.js') }}";
 
-  const availabilityDataElement = document.getElementById("student-availability-data");
+  const availabilityDataElement = document.getElementById(
+    "student-availability-data",
+  );
   const availabilityByDay = JSON.parse(availabilityDataElement.textContent);
 
   // =========================
