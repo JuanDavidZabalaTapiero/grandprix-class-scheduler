@@ -21,3 +21,6 @@ instance/logs/
 # == FRONTEND ==
 node_modules/
 package-lock.json
+
+# == EXPORTS ==
+exports/
