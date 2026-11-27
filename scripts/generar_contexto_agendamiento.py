@@ -130,6 +130,22 @@ def consultar_clases_futuras(fecha_actual):
     )
 
 
+def consultar_historial_clases_matriculas(ids_matriculas, fecha_actual):
+    return consultar_tabla(
+        Lesson,
+        filtros=[
+            Lesson.enrollment_id.in_(ids_matriculas),
+            Lesson.date < fecha_actual,
+        ],
+        orden=[
+            Lesson.enrollment_id,
+            Lesson.date,
+            Lesson.start_time,
+            Lesson.id,
+        ],
+    )
+
+
 def consultar_datos_dependientes():
     """Consulta las tablas dependientes en orden y conecta sus registros por IDs."""
     app = create_app()
@@ -142,6 +158,9 @@ def consultar_datos_dependientes():
         ids_alumnos = sorted(
             {registro["student_id"] for registro in matriculas["registros"]}
         )
+        ids_matriculas = sorted(
+            {registro["id"] for registro in matriculas["registros"]}
+        )
 
         return {
             "fecha_extraccion": fecha_actual.isoformat(),
@@ -153,6 +172,10 @@ def consultar_datos_dependientes():
             "instructor_blocked_slots": consultar_bloqueos_instructores(fecha_actual),
             "blocked_days": consultar_dias_bloqueados(fecha_actual),
             "lessons": consultar_clases_futuras(fecha_actual),
+            "lesson_history": consultar_historial_clases_matriculas(
+                ids_matriculas,
+                fecha_actual,
+            ),
         }
 
 
